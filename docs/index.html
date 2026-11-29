@@ -169,7 +169,8 @@ async function llave(sal){
 async function abrir(texto){
   const d = JSON.parse(texto);
   const k = await llave(b64(d.s));
-  const b = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(d.i)}, k, b64(d.c));
+  let b = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(d.i)}, k, b64(d.c));
+  if (d.z) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   return JSON.parse(new TextDecoder().decode(b));
 }
 async function cerrar(obj){
@@ -196,13 +197,16 @@ async function cargar(nueva){
   if (!CLAVE) return pedirClave();
   $("#estado").textContent = nueva ? "Abriendo…" : "Actualizando…";
   try{
+    // los dos archivos a la vez (antes uno detrás del otro)
+    const pedH = fetch("hechos.enc?t="+Date.now()).then(h => h.ok ? h.text() : null).catch(()=>null);
     const r = await fetch("datos.enc?t="+Date.now());
     if (!r.ok) throw new Error("sin datos");
     const txt = await r.text();
+    const pH = pedH.then(t => t ? abrir(t) : null).catch(()=>null);
     try{ DATOS = await abrir(txt); }
     catch(e){ if (nueva || !DATOS){ localStorage.removeItem("radar_clave"); return pedirClave("Contraseña incorrecta"); } throw e; }
     if (nueva) localStorage.setItem("radar_clave", CLAVE);
-    try{ const h = await fetch("hechos.enc?t="+Date.now()); if (h.ok) HECHOS_REMOTO = await abrir(await h.text()); }catch(e){}
+    try{ const h = await pH; if (h) HECHOS_REMOTO = h; }catch(e){}
     aplicarTraducciones(); pintarEstado(); pintar(); traducirFaltantes();
   }catch(e){ $("#estado").textContent = "Sin conexión"; if(!DATOS) $("#main").innerHTML = '<div class="vacio">No se pudieron cargar los datos. Revisa la conexión y toca ↻.</div>'; }
 }

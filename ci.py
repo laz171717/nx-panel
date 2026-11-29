@@ -21,7 +21,7 @@ def antes(k):
 
 
 def despues(k):
-    cifrar_archivo(r("docs", "data.json"), r("docs", "datos.enc"), k)
+    cifrar_archivo(r("docs", "data.json"), r("docs", "datos.enc"), k, comprimir=True)
     cifrar_archivo(r("cache_traducciones.json"), r("cache_traducciones.enc"), k)
     borrar = [r("docs", "data.json"), r("cache_traducciones.json")]
     if os.environ.get("GITHUB_ACTIONS"):  # en las computadoras se queda el recolector en claro (está fuera de git)

@@ -7,7 +7,7 @@ $aqui = $PSScriptRoot
 $local = Join-Path $aqui "local"
 New-Item -ItemType Directory -Force $local | Out-Null
 $cfg = Join-Path $local "equipo.json"
-if (-not (Test-Path $cfg)) { "{`"equipo`": `"$Equipo`"}" | Set-Content $cfg -Encoding UTF8 }
+if (-not (Test-Path $cfg)) { "{`"equipo`": `"$Equipo`"}" | Out-File $cfg -Encoding ascii }
 if (-not (Test-Path (Join-Path $local "clave.txt"))) { Write-Host "Falta la contraseña: primero ejecuta  python radar.py clave" -ForegroundColor Red; exit 1 }
 $py = (Get-Command python -ErrorAction Stop).Source
 $pyw = Join-Path (Split-Path $py) "pythonw.exe"

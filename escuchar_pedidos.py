@@ -31,7 +31,7 @@ BOT_DEFECTO = os.path.join(os.path.expanduser("~"), "Desktop", "bot de football"
 
 def config():
     p = os.path.join(LOCAL, "equipo.json")
-    c = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    c = json.load(open(p, encoding="utf-8-sig")) if os.path.exists(p) else {}
     if not c.get("equipo"):
         raise SystemExit("Falta local/equipo.json con {\"equipo\": \"HP\"} o {\"equipo\": \"ASUS\"}")
     c["equipo"] = c["equipo"].upper()

@@ -402,9 +402,7 @@ async function accion(act, t, el, b){
         b.disabled = true;
         try{
           let cuerpo = await cerrar({para:eq, texto, t:Date.now()});
-          while (cuerpo.length > 3900 && texto.length > 400){ texto = texto.split("
-").slice(0,-1).join("
-"); cuerpo = await cerrar({para:eq, texto, t:Date.now()}); }
+          while (cuerpo.length > 3900 && texto.length > 400){ texto = texto.split(String.fromCharCode(10)).slice(0,-1).join(String.fromCharCode(10)); cuerpo = await cerrar({para:eq, texto, t:Date.now()}); }
           const r = await fetch("https://ntfy.sh/"+(await buzon()), {method:"POST", body:cuerpo});
           if (!r.ok) throw new Error(r.status);
           toast(`Enviado a ${nombre} ✔ En unos segundos se abre el bot de guiones allí`);

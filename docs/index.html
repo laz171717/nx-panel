@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f14">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Radar NEXUS</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#0d0f14;--panel:#161a22;--panel2:#1d222c;--line:#2a303c;--txt:#e9ecf2;--sub:#9aa3b2;
+  --acento:#ff5a36;--acento2:#ffb020;--verde:#2ecc71;--amarillo:#f5c518;--rojo:#ff4d4f;--azul:#4da3ff;
+  --radio:14px;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f4f5f8;--panel:#ffffff;--panel2:#eef0f4;--line:#dde1e8;--txt:#14171d;--sub:#5d6573;
+}}
+:root[data-theme="light"]{--bg:#f4f5f8;--panel:#ffffff;--panel2:#eef0f4;--line:#dde1e8;--txt:#14171d;--sub:#5d6573;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--azul);text-decoration:none}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 6px;max-width:1200px;margin:auto}
+.logo{font-weight:800;font-size:20px;letter-spacing:.3px}
+.logo b{color:var(--acento)}
+.estado{margin-left:auto;font-size:12px;color:var(--sub);text-align:right}
+.btn-ico{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:7px 10px;cursor:pointer;font-size:14px}
+nav{display:flex;gap:6px;padding:4px 16px 10px;max-width:1200px;margin:auto;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;background:none;border:1px solid var(--line);color:var(--sub);padding:7px 12px;border-radius:999px;font-size:14px;cursor:pointer}
+nav button.on{background:var(--acento);border-color:var(--acento);color:#fff;font-weight:600}
+main{max-width:1200px;margin:auto;padding:12px 16px 80px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.grupo{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;flex-wrap:wrap}
+.grupo button{background:none;border:0;color:var(--sub);padding:6px 10px;border-radius:9px;cursor:pointer;font-size:13px}
+.grupo button.on{background:var(--panel2);color:var(--txt);font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
+.grupo.tiempo button.on{background:var(--acento);color:#fff;box-shadow:none}
+select,input[type=search]{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:9px 12px;font-size:14px}
+input[type=search]{flex:1;min-width:180px}
+.resumen{color:var(--sub);font-size:13px;margin:4px 2px 12px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+@media (max-width:420px){.lista{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radio);padding:14px;display:flex;flex-direction:column;gap:8px;position:relative}
+.card.hecho{opacity:.55}
+.cab{display:flex;gap:12px;align-items:flex-start}
+.puntos{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;position:relative}
+.puntos small{position:absolute;bottom:-6px;font-size:10px;background:var(--panel);color:var(--txt);padding:0 5px;border-radius:6px;border:1px solid var(--line)}
+.titulo{font-weight:700;font-size:16px;line-height:1.3}
+.orig{font-size:12px;color:var(--sub);margin-top:3px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.tag{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--sub)}
+.tag.verde{color:var(--verde);border-color:color-mix(in srgb,var(--verde) 40%,var(--line))}
+.tag.amarillo{color:var(--amarillo);border-color:color-mix(in srgb,var(--amarillo) 40%,var(--line))}
+.tag.rojo{color:var(--rojo);border-color:color-mix(in srgb,var(--rojo) 40%,var(--line))}
+.tag.sube{color:var(--verde)} .tag.baja{color:var(--sub)}
+.tag.busq{color:var(--acento2)}
+.acciones{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.acciones button,.acciones a{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:6px 9px;font-size:13px;cursor:pointer}
+.acciones .video{background:var(--acento);border-color:var(--acento);color:#fff;font-weight:600}
+.fuentes{display:none;border-top:1px dashed var(--line);padding-top:8px;font-size:13px}
+.fuentes.abierto{display:block}
+.fuentes li{margin:4px 0}
+.fuentes ul{margin:0;padding-left:18px}
+.vacio{text-align:center;color:var(--sub);padding:50px 10px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:var(--radio);overflow:hidden;border:1px solid var(--line)}
+td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px}
+.barra{height:6px;background:var(--acento2);border-radius:3px;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.ver{opacity:1}
+.acciones .pc{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:600}
+.candado{max-width:380px;margin:12vh auto;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radio);text-align:center}
+.candado input{width:100%;padding:12px;margin:14px 0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:16px}
+.candado button{width:100%;padding:12px;border-radius:10px;border:0;background:var(--acento);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.candado .err{color:var(--rojo);min-height:20px;font-size:14px}
+.ayuda{background:var(--panel);border:1px solid var(--line);border-radius:var(--radio);padding:14px 16px;margin-bottom:12px;font-size:14px}
+.ayuda h3{margin:0 0 6px;font-size:15px}
+.ayuda ul{margin:0;padding-left:18px}
+.fuente-ok{color:var(--verde)} .fuente-mal{color:var(--rojo)}
+.abrir{cursor:pointer}
+.abrir:active{opacity:.7}
+.tag.link{cursor:pointer;color:var(--azul);border-color:color-mix(in srgb,var(--azul) 40%,var(--line))}
+.det-fondo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;justify-content:center;align-items:flex-end}
+.det{background:var(--bg);width:100%;max-width:760px;height:94vh;border-radius:20px 20px 0 0;overflow-y:auto;padding:0 16px 40px;border:1px solid var(--line)}
+@media (min-width:800px){.det-fondo{align-items:center}.det{height:90vh;border-radius:20px}}
+.det-cab{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;display:flex;gap:10px;align-items:center;z-index:2;border-bottom:1px solid var(--line)}
+.det-cab .cerrar{margin-left:auto;font-size:16px;padding:8px 14px}
+.det h2{font-size:21px;line-height:1.3;margin:14px 0 4px}
+.det h4{margin:18px 0 8px;font-size:14px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px}
+.bloque{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.chequeo div{padding:3px 0}
+.fila{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.fila .nom{width:150px;flex:none;color:var(--sub)}
+.fila .bar{flex:1;height:10px;background:var(--panel2);border-radius:5px;overflow:hidden}
+.fila .bar i{display:block;height:100%;background:var(--acento2);border-radius:5px}
+.fila .val{width:44px;text-align:right;font-weight:700}
+.crono{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.crono li{position:relative;margin:0 0 12px;padding-left:8px;font-size:14px}
+.crono li:before{content:"";position:absolute;left:-21px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--acento)}
+.crono .hora{font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo">📡 Radar <b>NEXUS</b></div>
+    <div class="estado" id="estado">Cargando…</div>
+    <button class="btn-ico" id="recargar" title="Actualizar">↻</button>
+    <button class="btn-ico" id="tema" title="Claro / oscuro">◐</button>
+  </div>
+  <nav id="tabs">
+    <button data-tab="temas" class="on">🔥 Tendencias</button>
+    <button data-tab="redes">📱 Redes sociales</button>
+    <button data-tab="google">🔎 Lo más buscado</button>
+    <button data-tab="wiki">📚 Wikipedia en alza</button>
+    <button data-tab="guardados">⭐ Guardados</button>
+    <button data-tab="info">ℹ️ Cómo funciona</button>
+  </nav>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let DATOS = null, HECHOS_REMOTO = [];
+const st = Object.assign({tab:"temas", horas:24, region:"Todas", cat:"SinDeportes", sem:"Todos", orden:"puntos", q:""}, LS.get("radar_filtros", {}));
+st.tab = "temas";
+let guardados = LS.get("radar_guardados", {});
+let hechos = LS.get("radar_hechos", {});
+
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("ver"); setTimeout(()=>t.classList.remove("ver"),1800); }
+function hace(iso){
+  const m = Math.max(0, (Date.now() - new Date(iso).getTime())/60000);
+  if (m < 60) return `hace ${Math.round(m)} min`;
+  const h = m/60; if (h < 24) return `hace ${Math.round(h)} h`;
+  return `hace ${Math.round(h/24)} d`;
+}
+function num(n){ if(n>=1e6) return (n/1e6).toFixed(n>=1e7?0:1)+" M"; if(n>=1e3) return Math.round(n/1e3)+" mil"; return String(n); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function color(p){ return p>=70?"#ff3d2e":p>=55?"#ff7a1a":p>=40?"#f5a623":"#6b7686"; }
+function idTema(t){ return (t.titulo||"").toLowerCase().replace(/[^a-z0-9áéíóúñ]+/g," ").trim().slice(0,80); }
+function esHecho(t){
+  const marca = hechos[idTema(t)];
+  if (marca === "no") return false;   // el usuario lo quitó a mano
+  if (marca) return true;
+  const texto = (t.titulo+" "+(t.titulo_es||"")).toLowerCase();
+  return HECHOS_REMOTO.some(k => k && texto.includes(k.toLowerCase()));
+}
+
+// ---------- Caja fuerte: todo llega cifrado (AES-GCM + PBKDF2, igual que cifrado.py) ----------
+const VUELTAS = 250000;
+let CLAVE = localStorage.getItem("radar_clave") || "";
+const LLAVES = {};
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const aB64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+async function llave(sal){
+  const id = aB64(sal);
+  if (LLAVES[id]) return LLAVES[id];
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(CLAVE), "PBKDF2", false, ["deriveKey"]);
+  return LLAVES[id] = await crypto.subtle.deriveKey({name:"PBKDF2", salt:sal, iterations:VUELTAS, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function abrir(texto){
+  const d = JSON.parse(texto);
+  const k = await llave(b64(d.s));
+  const b = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(d.i)}, k, b64(d.c));
+  return JSON.parse(new TextDecoder().decode(b));
+}
+async function cerrar(obj){
+  const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = await crypto.subtle.encrypt({name:"AES-GCM", iv}, await llave(sal), new TextEncoder().encode(JSON.stringify(obj)));
+  return JSON.stringify({v:1, s:aB64(sal), i:aB64(iv), c:aB64(c)});
+}
+async function buzon(){
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("radar-nexus-pedidos:"+CLAVE));
+  return "rn" + [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,30);
+}
+function pedirClave(error){
+  $("#estado").textContent = "🔒 Bloqueado";
+  $("#main").innerHTML = `<div class="candado"><div style="font-size:40px">🔒</div><h3 style="margin:6px 0">Radar privado</h3>
+    <div style="color:var(--sub);font-size:14px">Escribe la contraseña. Se recuerda en este aparato.</div>
+    <input type="password" id="clave-in" autocomplete="current-password" placeholder="Contraseña">
+    <div class="err">${error||""}</div><button id="clave-ok">Entrar</button></div>`;
+  const ir = () => { CLAVE = $("#clave-in").value.trim(); for (const k in LLAVES) delete LLAVES[k]; if (CLAVE) cargar(true); };
+  $("#clave-ok").onclick = ir; $("#clave-in").onkeydown = e => { if (e.key==="Enter") ir(); }; $("#clave-in").focus();
+}
+function salir(){ localStorage.removeItem("radar_clave"); CLAVE = ""; DATOS = null; location.reload(); }
+
+async function cargar(nueva){
+  if (!CLAVE) return pedirClave();
+  $("#estado").textContent = nueva ? "Abriendo…" : "Actualizando…";
+  try{
+    const r = await fetch("datos.enc?t="+Date.now());
+    if (!r.ok) throw new Error("sin datos");
+    const txt = await r.text();
+    try{ DATOS = await abrir(txt); }
+    catch(e){ if (nueva || !DATOS){ localStorage.removeItem("radar_clave"); return pedirClave("Contraseña incorrecta"); } throw e; }
+    if (nueva) localStorage.setItem("radar_clave", CLAVE);
+    try{ const h = await fetch("hechos.enc?t="+Date.now()); if (h.ok) HECHOS_REMOTO = await abrir(await h.text()); }catch(e){}
+    aplicarTraducciones(); pintarEstado(); pintar(); traducirFaltantes();
+  }catch(e){ $("#estado").textContent = "Sin conexión"; if(!DATOS) $("#main").innerHTML = '<div class="vacio">No se pudieron cargar los datos. Revisa la conexión y toca ↻.</div>'; }
+}
+// Traducción en el propio teléfono/computadora para títulos que llegan en otro idioma
+let TRAD = LS.get("radar_trad", {});
+function pareceEspanol(t){
+  const s = " "+t.toLowerCase()+" ";
+  const es = [" el "," la "," de "," los "," las "," y "," en "," del "," por "," que "," con "," una "].reduce((a,w)=>a+s.split(w).length-1,0);
+  const ot = [" the "," of "," and "," to "," for "," with "," is "," as "," le "," les "," et "," des "," und "," der "," die "," het "," van "," com "," ao "].reduce((a,w)=>a+s.split(w).length-1,0);
+  return es > ot && es >= 1;
+}
+function aplicarTraducciones(){
+  for (const t of DATOS.temas) if (t.titulo_es===t.titulo && TRAD[t.titulo]) t.titulo_es = TRAD[t.titulo];
+}
+let traduciendo = false;
+async function traducirFaltantes(){
+  if (traduciendo) return; traduciendo = true;
+  const falta = DATOS.temas.filter(t => t.titulo_es===t.titulo && !pareceEspanol(t.titulo)).slice(0,150);
+  let hechosN = 0;
+  const uno = async t => {
+    try{
+      const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t&q="+encodeURIComponent(t.titulo));
+      const d = await r.json(); const tr = d[0].map(p=>p[0]).join("");
+      if (tr){ TRAD[t.titulo] = tr; t.titulo_es = tr; hechosN++; }
+    }catch(e){}
+  };
+  for (let i=0; i<falta.length; i+=6) await Promise.all(falta.slice(i,i+6).map(uno));
+  // guardar solo lo que se usa ahora
+  const usados = new Set(DATOS.temas.map(t=>t.titulo)); for (const k in TRAD) if (!usados.has(k)) delete TRAD[k];
+  LS.set("radar_trad", TRAD);
+  traduciendo = false;
+  if (hechosN && (st.tab==="temas" || st.tab==="guardados") && !(document.activeElement && document.activeElement.id==="f-q")) pintar();
+}
+function pintarEstado(){
+  const ok = Object.values(DATOS.estado_fuentes).filter(f=>f.ok).length, tot = Object.keys(DATOS.estado_fuentes).length;
+  const viejoH = (Date.now()-new Date(DATOS.actualizado))/3600e3;
+  const aviso = viejoH > 2 ? `<br><b style="color:#ff5a5a">⚠ Datos de hace ${Math.round(viejoH)} h: la actualización automática falló</b>` : "";
+  $("#estado").innerHTML = `Actualizado ${hace(DATOS.actualizado)}<br>${ok}/${tot} fuentes OK${aviso}`;
+}
+
+function filtrarTemas(){
+  const lim = Date.now() - st.horas*3600e3;
+  const q = st.q.trim().toLowerCase();
+  let xs = DATOS.temas.filter(t => new Date(t.primera).getTime() >= lim);
+  if (st.region !== "Todas") xs = xs.filter(t => t.regiones.includes(st.region));
+  if (st.cat === "SinDeportes") xs = xs.filter(t => t.categoria !== "Deportes");
+  else if (st.cat !== "Todas") xs = xs.filter(t => t.categoria === st.cat);
+  if (st.sem === "Seguros") xs = xs.filter(t => t.semaforo === "verde");
+  else if (st.sem === "SinRojo") xs = xs.filter(t => t.semaforo !== "rojo");
+  if (st.sem === "Subiendo") xs = xs.filter(t => t.tendencia === "subiendo");
+  if (q) xs = xs.filter(t => (t.titulo+" "+t.titulo_es+" "+t.fuentes.map(f=>f.titulo).join(" ")).toLowerCase().includes(q));
+  const ord = {
+    puntos:(a,b)=>b.puntos-a.puntos,
+    nuevo:(a,b)=>new Date(b.primera)-new Date(a.primera),
+    busquedas:(a,b)=>b.busquedas-a.busquedas||b.puntos-a.puntos,
+    medios:(a,b)=>b.n_medios-a.n_medios||b.puntos-a.puntos,
+  }[st.orden];
+  return xs.sort(ord);
+}
+
+function grupoBotones(clase, clave, opciones){
+  return `<div class="grupo ${clase}">` + opciones.map(([v,l]) =>
+    `<button data-k="${clave}" data-v="${v}" class="${String(st[clave])===String(v)?"on":""}">${l}</button>`).join("") + `</div>`;
+}
+
+function tarjeta(t){
+  const sem = {verde:["🟢","Seguro para TikTok"], amarillo:["🟡","Con cuidado"], rojo:["🔴","Riesgo en TikTok"]}[t.semaforo];
+  const flecha = t.tendencia==="subiendo" ? '<span class="tag sube">↑ Subiendo</span>' : t.tendencia==="enfriando" ? '<span class="tag baja">↓ Enfriando</span>' : '<span class="tag">→ Estable</span>';
+  const busq = t.busquedas ? `<span class="tag busq">🔎 ${num(t.busquedas)} búsquedas ${t.paises_trends.join(" ")}</span>` : "";
+  const wiki = t.wikipedia.length ? `<span class="tag">📚 Wikipedia en alza</span>` : "";
+  const xs_ = [...new Set((t.x||[]).map(x=>x.termino))];
+  const redes = (t.redes||[]).length ? `<span class="tag sube" title="${esc(xs_.join(", "))}">📱 En redes: ${esc(t.redes.join(", "))}${xs_.length?" ("+esc(xs_.slice(0,2).join(", "))+")":""}</span>` : "";
+  const id = idTema(t), g = !!guardados[id], h = esHecho(t);
+  const qtr = encodeURIComponent((t.terminos_trends[0]) || (t.palabras.slice(0,3).join(" ")) || t.titulo);
+  const qtt = encodeURIComponent(t.titulo_es.split(/[:,.;—–-]/)[0].slice(0,60));
+  return `<article class="card ${h?"hecho":""}">
+    <div class="cab abrir" data-act="ver">
+      <div class="puntos" style="background:${color(t.puntos)}">${t.puntos}<small>🔥</small></div>
+      <div>
+        <div class="titulo">${esc(t.titulo_es)}</div>
+        ${t.titulo_es!==t.titulo?`<div class="orig">${esc(t.titulo)}</div>`:""}
+      </div>
+    </div>
+    <div class="meta">
+      ${flecha}
+      <span class="tag">🕒 ${hace(t.primera)}</span>
+      <span class="tag link" data-act="ver">📰 ${t.n_medios} medios ›</span>
+      ${busq}${redes}${wiki}
+      <span class="tag ${t.semaforo}" title="${esc(t.motivos.join(", "))}">${sem[0]} ${sem[1]}</span>
+      <span class="tag">${esc(t.categoria)}</span>
+      <span class="tag">${esc(t.regiones.join(" · "))}</span>
+      ${h?'<span class="tag verde">✔ Ya hicimos video</span>':""}
+    </div>
+    <div class="acciones">
+      <button class="pc" data-act="pedir" data-eq="HP">🎬 Video → HP</button>
+      <button class="pc" data-act="pedir" data-eq="ASUS">🎬 Video → Asus</button>
+      <button class="video" data-act="video">📋 Copiar</button>
+      <button data-act="ver">🔍 Ver a fondo</button>
+      <button data-act="compartir">📤 Enviar</button>
+      <button data-act="fuentes">📰 Fuentes</button>
+      <button data-act="guardar">${g?"★ Guardado":"☆ Guardar"}</button>
+      <button data-act="hecho">${h?"↺ Quitar hecho":"✔ Hecho"}</button>
+      <a href="https://news.google.com/search?q=${qtr}%20when%3A1d&hl=es-419&gl=US&ceid=US%3Aes-419" target="_blank" rel="noopener">📰 Más noticias</a>
+      <a href="https://www.tiktok.com/search?q=${qtt}" target="_blank" rel="noopener">🎵 ¿Ya hay en TikTok?</a>
+    </div>
+    <div class="fuentes"><ul>${t.fuentes.map(f=>`<li><a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.medio)}</a> — ${esc(f.titulo)} <span style="color:var(--sub)">(${hace(f.fecha)})</span></li>`).join("")}</ul>
+    ${t.motivos.length?`<p style="color:var(--sub);margin:6px 0 0">Palabras delicadas detectadas: ${esc(t.motivos.join(", "))}. Evítalas en textos y descripción.</p>`:""}</div>
+  </article>`;
+}
+
+function textoVideo(t){
+  return `Haz un video NEXUS sobre esta noticia en tendencia:
+${t.titulo_es}
+(Original: ${t.titulo})
+
+Puntuación de tendencia: ${t.puntos}/100 · ${t.n_medios} medios · ${t.busquedas?num(t.busquedas)+" búsquedas en Google":"sin dato de búsquedas"} · empezó ${hace(t.primera)}
+Semáforo TikTok: ${t.semaforo}${t.motivos.length?" (evitar: "+t.motivos.join(", ")+")":""}
+
+Fuentes:
+${t.fuentes.slice(0,8).map(f=>"- "+f.medio+": "+f.link).join("\n")}`;
+}
+
+function pintarTemas(){
+  const xs = filtrarTemas();
+  const cats = ["Economía","Tecnología","Política","Ciencia","Salud","Famosos","Deportes","General"];
+  let h = `<div class="filtros">
+    ${grupoBotones("tiempo","horas",[[24,"24 h"],[48,"48 h"],[72,"72 h"]])}
+    ${grupoBotones("","region",[["Todas","🌍 Todas"],["EE. UU.","🇺🇸 EE. UU."],["Mundo","Mundo"],["Europa","Europa"],["Latinoamérica","Latam"]])}
+  </div>
+  <div class="filtros">
+    <select id="f-cat">
+      <option value="SinDeportes">Todo menos deportes</option><option value="Todas">Todo</option>
+      ${cats.map(c=>`<option ${st.cat===c?"selected":""}>${c}</option>`).join("")}
+    </select>
+    <select id="f-sem">
+      <option value="Todos">Todos los temas</option>
+      <option value="SinRojo">Sin riesgo rojo</option>
+      <option value="Seguros">Solo 🟢 seguros</option>
+      <option value="Subiendo">Solo ↑ subiendo</option>
+    </select>
+    <select id="f-orden">
+      <option value="puntos">Orden: 🔥 tendencia</option>
+      <option value="nuevo">Orden: más nuevos</option>
+      <option value="busquedas">Orden: más buscados</option>
+      <option value="medios">Orden: más medios</option>
+    </select>
+    <input type="search" id="f-q" placeholder="Buscar palabra… (ej. Trump, IA, petróleo)" value="${esc(st.q)}">
+  </div>
+  <div class="resumen">${xs.length} temas en las últimas ${st.horas} h</div>`;
+  h += xs.length ? `<div class="lista">${xs.slice(0,120).map(tarjeta).join("")}</div>` : `<div class="vacio">No hay temas con estos filtros.</div>`;
+  $("#main").innerHTML = h;
+  $("#f-cat").value = st.cat; $("#f-sem").value = st.sem; $("#f-orden").value = st.orden;
+  $("#f-cat").onchange = e => { st.cat = e.target.value; guardarFiltros(); pintar(); };
+  $("#f-sem").onchange = e => { st.sem = e.target.value; guardarFiltros(); pintar(); };
+  $("#f-orden").onchange = e => { st.orden = e.target.value; guardarFiltros(); pintar(); };
+  let tm; $("#f-q").oninput = e => { clearTimeout(tm); tm = setTimeout(()=>{ st.q = e.target.value; guardarFiltros(); const p=e.target.selectionStart; pintar(); const n=$("#f-q"); n.focus(); n.setSelectionRange(p,p); }, 300); };
+  conectarTarjetas(xs.slice(0,120));
+}
+
+function conectarTarjetas(xs){
+  document.querySelectorAll("#main .card").forEach((el,i)=>{
+    const t = xs[i];
+    el.querySelectorAll("[data-act]").forEach(b => b.onclick = ev => { ev.stopPropagation(); accion(b.dataset.act, t, el, b); });
+  });
+}
+
+async function accion(act, t, el, b){
+      const id = idTema(t);
+      if (act==="ver") return abrirDetalle(t);
+      if (act==="fuentes" && el) el.querySelector(".fuentes").classList.toggle("abierto");
+      if (act==="guardar"){ if(guardados[id]) delete guardados[id]; else guardados[id]=t; LS.set("radar_guardados",guardados); toast(guardados[id]?"Guardado ⭐":"Quitado"); pintar(); }
+      if (act==="hecho"){
+        if (esHecho(t)) { hechos[id] = "no"; toast("Quitado de hechos"); }
+        else { hechos[id] = Date.now(); toast("Marcado como hecho ✔"); }
+        LS.set("radar_hechos",hechos); pintar();
+      }
+      if (act==="video"){
+        const txt = textoVideo(t);
+        let ok = false;
+        try{ await navigator.clipboard.writeText(txt); ok = true; }catch(e){}
+        if (!ok){ // plan B para teléfonos que bloquean el portapapeles
+          const ta = document.createElement("textarea"); ta.value = txt; ta.style.position="fixed"; ta.style.opacity="0";
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          try{ ok = document.execCommand("copy"); }catch(e){}
+          ta.remove();
+        }
+        if (ok) toast("Copiado ✔ Ahora pégalo en el chat con Claude");
+        else prompt("Mantén el dedo sobre el texto, copia y pégaselo a Claude:", txt);
+      }
+      if (act==="pedir"){
+        const eq = b.dataset.eq, nombre = eq==="HP" ? "la HP" : "la Asus";
+        let texto = textoVideo(t);
+        b.disabled = true;
+        try{
+          let cuerpo = await cerrar({para:eq, texto, t:Date.now()});
+          while (cuerpo.length > 3900 && texto.length > 400){ texto = texto.split("
+").slice(0,-1).join("
+"); cuerpo = await cerrar({para:eq, texto, t:Date.now()}); }
+          const r = await fetch("https://ntfy.sh/"+(await buzon()), {method:"POST", body:cuerpo});
+          if (!r.ok) throw new Error(r.status);
+          toast(`Enviado a ${nombre} ✔ En unos segundos se abre el bot de guiones allí`);
+        }catch(e){ toast(`No se pudo enviar a ${nombre}. Usa 📋 Copiar`); }
+        b.disabled = false;
+      }
+      if (act==="compartir"){
+        const txt = textoVideo(t);
+        if (navigator.share){ try{ await navigator.share({title:"Radar NEXUS", text:txt}); }catch(e){} }
+        else { try{ await navigator.clipboard.writeText(txt); toast("Copiado ✔"); }catch(e){ prompt("Copia este texto:", txt); } }
+      }
+      if (DET && (act==="guardar" || act==="hecho")) abrirDetalle(t, true);
+}
+
+// ---------- Vista ampliada de una noticia ----------
+let DET = null;
+function desglose(t){
+  // misma fórmula que recolector.py (aprox.: usa n_medios en lugar de medios editoriales)
+  const nueva = (Date.now()-new Date(t.ultima||t.primera))/3600e3;
+  const xp = new Set((t.x||[]).map(x=>x.pais)).size;
+  const com = (t.redes||[]).filter(r=>r!=="X").length;
+  return [
+    ["📰 Medios", Math.min(55, 14*Math.log2(1+t.n_medios)), 55],
+    ["🔎 Búsquedas Google", t.busquedas ? Math.min(t.n_medios>=2?15:8, 3*Math.log10(1+t.busquedas)) : 0, 15],
+    ["🌍 Países buscando", Math.min(6, 3*t.paises_trends.length), 6],
+    ["📚 Wikipedia", Math.min(6, 3*t.wikipedia.length), 6],
+    ["💬 Comunidades", Math.min(6, 3*com), 6],
+    ["𝕏 Tendencia en X", Math.min(8, 3*xp), 8],
+    ["⏱️ Frescura", 12*Math.max(0, 1-nueva/24), 12],
+  ];
+}
+function fechaLarga(iso){ return new Date(iso).toLocaleString("es-ES",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}); }
+function abrirDetalle(t, refrescar){
+  const h = esHecho(t), g = !!guardados[idTema(t)];
+  const sem = {verde:["🟢","Seguro para TikTok"], amarillo:["🟡","Con cuidado"], rojo:["🔴","Riesgo en TikTok"]}[t.semaforo];
+  const edad = (Date.now()-new Date(t.primera))/3600e3;
+  const soloLatam = t.regiones.length===1 && t.regiones[0]==="Latinoamérica";
+  const chequeo = [
+    [edad<=24, edad<=48, `Empezó ${hace(t.primera)} — ${edad<=24?"está fresca":"ya tiene más de 24 h"}`],
+    [t.tendencia==="subiendo", t.tendencia!=="enfriando", t.tendencia==="subiendo"?"Sigue subiendo ahora mismo":t.tendencia==="enfriando"?"Se está enfriando: nadie publica nada nuevo":"Estable"],
+    [!soloLatam, true, soloLatam?"Solo se habla en Latinoamérica (revisa que no sea tema local)":"Se habla en: "+t.regiones.join(", ")],
+    [t.semaforo==="verde", t.semaforo!=="rojo", sem[0]+" "+sem[1]+(t.motivos.length?" — evitar: "+t.motivos.join(", "):"")],
+    [!h, true, h?"Ya hicimos video de esto":"Todavía no hicimos video"],
+  ];
+  const ic = ([ok,medio]) => ok?"✅":medio?"⚠️":"❌";
+  const des = desglose(t);
+  const fuentes = [...t.fuentes].sort((a,b)=>new Date(a.fecha)-new Date(b.fecha));
+  const qtr = encodeURIComponent((t.terminos_trends[0]) || (t.palabras.slice(0,3).join(" ")) || t.titulo);
+  const qtt = encodeURIComponent(t.titulo_es.split(/[:,.;—–-]/)[0].slice(0,60));
+  const html = `<div class="det" role="dialog" aria-label="Noticia ampliada">
+    <div class="det-cab"><div class="puntos" style="background:${color(t.puntos)};width:44px;height:44px;font-size:16px">${t.puntos}</div>
+      <b>Noticia a fondo</b><button class="btn-ico cerrar" id="det-cerrar">✕ Cerrar</button></div>
+    <h2>${esc(t.titulo_es)}</h2>
+    ${t.titulo_es!==t.titulo?`<div class="orig">${esc(t.titulo)}</div>`:""}
+    <div class="meta" style="margin-top:10px"><span class="tag">${esc(t.categoria)}</span><span class="tag ${t.semaforo}">${sem[0]} ${sem[1]}</span><span class="tag">🕒 ${hace(t.primera)}</span>${h?'<span class="tag verde">✔ Ya hicimos video</span>':""}</div>
+
+    <h4>¿Sirve para un video NEXUS?</h4>
+    <div class="bloque chequeo">${chequeo.map(c=>`<div>${ic(c)} ${esc(c[2])}</div>`).join("")}</div>
+
+    <h4>¿Por qué tiene ${t.puntos} puntos?</h4>
+    <div class="bloque">${des.map(([n,v,m])=>`<div class="fila"><span class="nom">${n}</span><span class="bar"><i style="width:${Math.round(100*v/m)}%"></i></span><span class="val">${Math.round(v)}/${m}</span></div>`).join("")}
+      <div class="orig" style="margin-top:6px">Cálculo aproximado. ${t.n_medios} medios la publicaron.</div></div>
+
+    <h4>⏱️ Cuándo pasó</h4>
+    <div class="bloque">Primera publicación: <b>${fechaLarga(t.primera)}</b><br>Última: <b>${fechaLarga(t.ultima||t.primera)}</b></div>
+
+    ${t.busquedas||t.terminos_trends.length?`<h4>🔎 Qué busca la gente en Google</h4><div class="bloque">
+      ${t.busquedas?`<div><b>${num(t.busquedas)}</b> búsquedas · países: ${esc(t.paises_trends.join(", "))}</div>`:""}
+      <div class="meta" style="margin-top:6px">${t.terminos_trends.map(x=>`<a class="tag link" target="_blank" rel="noopener" href="https://trends.google.com/trends/explore?date=now%201-d&q=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div></div>`:""}
+
+    ${(t.x||[]).length||(t.redes||[]).length?`<h4>📱 En redes</h4><div class="bloque">
+      ${(t.x||[]).map(x=>`<div><a href="${esc(x.link)}" target="_blank" rel="noopener">𝕏 ${esc(x.termino)}</a> <span class="orig" style="display:inline">${x.posts?num(x.posts)+" publicaciones · ":""}${esc(x.pais)}</span></div>`).join("")}
+      ${(t.redes||[]).filter(r=>r!=="X").length?`<div class="orig">También en: ${esc(t.redes.filter(r=>r!=="X").join(", "))}</div>`:""}</div>`:""}
+
+    ${t.wikipedia.length?`<h4>📚 Wikipedia</h4><div class="bloque">${t.wikipedia.map(w=>`<div><a href="${esc(w.link)}" target="_blank" rel="noopener">${esc(w.articulo)}</a> <span class="orig" style="display:inline">${num(w.visitas)} visitas ayer</span></div>`).join("")}</div>`:""}
+
+    <h4>📰 Cómo la fueron contando los medios (${fuentes.length})</h4>
+    <div class="bloque"><ul class="crono">${fuentes.map(f=>`<li><div class="hora">${hace(f.fecha)} · ${esc(f.medio)}</div><a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.titulo)}</a></li>`).join("")}</ul></div>
+
+    <h4>Acciones</h4>
+    <div class="acciones">
+      <button class="pc" data-act="pedir" data-eq="HP">🎬 Video → HP</button>
+      <button class="pc" data-act="pedir" data-eq="ASUS">🎬 Video → Asus</button>
+      <button class="video" data-act="video">📋 Copiar</button>
+      <button data-act="compartir">📤 Enviar</button>
+      <button data-act="guardar">${g?"★ Guardado":"☆ Guardar"}</button>
+      <button data-act="hecho">${h?"↺ Quitar hecho":"✔ Hecho"}</button>
+      <a href="https://news.google.com/search?q=${qtr}%20when%3A1d&hl=es-419&gl=US&ceid=US%3Aes-419" target="_blank" rel="noopener">📰 Más noticias</a>
+      <a href="https://www.tiktok.com/search?q=${qtt}" target="_blank" rel="noopener">🎵 ¿Ya hay en TikTok?</a>
+    </div>
+  </div>`;
+  if (!DET){
+    DET = document.createElement("div"); DET.className = "det-fondo";
+    DET.onclick = e => { if (e.target===DET) history.back(); };
+    document.body.appendChild(DET); document.body.style.overflow = "hidden";
+    history.pushState({det:1}, "");
+  }
+  const scroll = refrescar && DET.firstChild ? DET.firstChild.scrollTop : 0;
+  DET.innerHTML = html;
+  DET.firstChild.scrollTop = scroll;
+  $("#det-cerrar").onclick = () => history.back();
+  DET.querySelectorAll("[data-act]").forEach(b => b.onclick = ev => { ev.stopPropagation(); accion(b.dataset.act, t, null, b); });
+}
+function cerrarDetalle(){ if (DET){ DET.remove(); DET = null; document.body.style.overflow = ""; } }
+window.addEventListener("popstate", cerrarDetalle);
+document.addEventListener("keydown", e => { if (e.key==="Escape" && DET) history.back(); });
+
+function pintarGoogle(){
+  const paises = ["Todos", ...new Set(DATOS.trends.map(t=>t.pais_nombre))];
+  const sel = st.paisG || "EE. UU.";
+  const xs = DATOS.trends.filter(t => sel==="Todos" || t.pais_nombre===sel);
+  const max = Math.max(1, ...xs.map(t=>t.busquedas));
+  $("#main").innerHTML = `<div class="filtros"><select id="f-pais">${paises.map(p=>`<option ${p===sel?"selected":""}>${p}</option>`).join("")}</select></div>
+  <div class="resumen">Lo que la gente está buscando AHORA en Google (fuente: Google Trends, se renueva cada 30 min)</div>
+  <table><tr><th>Búsqueda</th><th>Búsquedas</th><th>Noticia relacionada</th></tr>
+  ${xs.map(t=>`<tr><td><b>${esc(t.termino_es)}</b>${t.termino_es!==t.termino?`<div class="orig">${esc(t.termino)}</div>`:""}<div class="orig">${esc(t.pais_nombre)} · ${hace(t.fecha)}</div></td>
+  <td style="white-space:nowrap">${num(t.busquedas)}+<div class="barra" style="width:${Math.max(6,100*t.busquedas/max)}%"></div></td>
+  <td>${t.noticias.slice(0,2).map(n=>`<div><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titulo)}</a> <span class="orig">${esc(n.medio)}</span></div>`).join("")}</td></tr>`).join("")}</table>`;
+  $("#f-pais").onchange = e => { st.paisG = e.target.value; pintar(); };
+}
+
+function pintarRedes(){
+  const R = DATOS.redes || {x:{}, bluesky:[], mastodon:[]};
+  const paisesX = [["worldwide","🌍 Mundo"],["united-states","🇺🇸 EE. UU."],["united-kingdom","🇬🇧 R. Unido"],["spain","🇪🇸 España"],["mexico","🇲🇽 México"],["argentina","🇦🇷 Argentina"],["colombia","🇨🇴 Colombia"]];
+  const px = st.paisX || "united-states";
+  const sec = st.redSec || "x";
+  const xs = (R.x[px]||[]);
+  const maxX = Math.max(1, ...xs.map(t=>t.posts));
+  let h = `<div class="filtros">${grupoBotones("","redSec",[["x","𝕏 X (Twitter)"],["bluesky","🦋 Bluesky"],["mastodon","🐘 Mastodon"],["otras","TikTok / Instagram"]])}</div>`;
+  if (sec==="x"){
+    h += `<div class="filtros"><select id="f-paisx">${paisesX.map(([v,l])=>`<option value="${v}" ${v===px?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="resumen">Lo que está en tendencia en X en la última hora. Toca un tema para ver las publicaciones.</div>
+    <table><tr><th>#</th><th>Tendencia en X</th><th>Publicaciones</th></tr>
+    ${xs.map((t,i)=>`<tr><td>${i+1}</td><td><a href="${esc(t.link)}" target="_blank" rel="noopener"><b>${esc(t.termino)}</b></a></td><td>${t.posts?num(t.posts):"—"}${t.posts?`<div class="barra" style="width:${Math.max(6,100*t.posts/maxX)}%"></div>`:""}</td></tr>`).join("")}</table>`;
+  } else if (sec==="bluesky"){
+    h += `<div class="resumen">Temas del momento en Bluesky, con un resumen de qué está pasando.</div><div class="lista">
+    ${R.bluesky.map(b=>`<article class="card"><div class="titulo"><a href="${esc(b.link)}" target="_blank" rel="noopener">${esc(b.tema)}</a></div>
+      ${b.descripcion?`<div class="orig" style="font-size:14px;color:var(--txt)">${esc(b.descripcion)}</div>`:""}
+      <div class="meta"><span class="tag">💬 ${num(b.posts||0)} publicaciones</span>${b.desde?`<span class="tag">🕒 ${hace(b.desde)}</span>`:""}${b.categoria?`<span class="tag">${esc(b.categoria)}</span>`:""}${b.estado==="hot"?'<span class="tag rojo">🔥 caliente</span>':""}</div></article>`).join("")}</div>`;
+  } else if (sec==="mastodon"){
+    h += `<div class="resumen">Las noticias que más está compartiendo la gente en Mastodon.</div>
+    <table><tr><th>Noticia compartida</th><th>Veces</th></tr>
+    ${R.mastodon.map(m=>`<tr><td><a href="${esc(m.link)}" target="_blank" rel="noopener">${esc(m.titulo)}</a><div class="orig">${esc(m.medio)}${m.fecha?" · "+hace(m.fecha):""}</div></td><td>${num(m.compartido)}</td></tr>`).join("")}</table>`;
+  } else {
+    h += `<div class="ayuda"><h3>TikTok, Instagram, Facebook y Threads</h3>Estas redes no dejan leer sus tendencias de forma gratis y automática. Ábrelas aquí directo:</div>
+    <div class="acciones" style="gap:10px">
+      <a href="https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/es" target="_blank" rel="noopener">🎵 TikTok: hashtags en tendencia</a>
+      <a href="https://ads.tiktok.com/business/creativecenter/inspiration/popular/music/pc/es" target="_blank" rel="noopener">🎵 TikTok: canciones en tendencia</a>
+      <a href="https://www.tiktok.com/explore" target="_blank" rel="noopener">🎵 TikTok Explorar</a>
+      <a href="https://www.youtube.com/feed/explore" target="_blank" rel="noopener">▶️ YouTube Explorar</a>
+      <a href="https://www.instagram.com/explore/" target="_blank" rel="noopener">📸 Instagram Explorar</a>
+      <a href="https://www.threads.net/search" target="_blank" rel="noopener">🧵 Threads</a>
+      <a href="https://news.google.com/" target="_blank" rel="noopener">📰 Google Noticias</a>
+    </div>`;
+  }
+  $("#main").innerHTML = h;
+  const fp = $("#f-paisx"); if (fp) fp.onchange = e => { st.paisX = e.target.value; pintar(); };
+}
+
+function pintarWiki(){
+  const idi = st.wikiIdioma || "en";
+  const xs = (DATOS.wikipedia[idi]||[]);
+  const max = Math.max(1, ...xs.map(a=>a.visitas));
+  $("#main").innerHTML = `<div class="filtros">${grupoBotones("","wikiIdioma",[["en","Wikipedia en inglés"],["es","Wikipedia en español"]])}</div>
+  <div class="resumen">Las páginas más visitadas de ayer. Cuando un nombre aparece aquí de golpe, algo está pasando con él.</div>
+  <table><tr><th>#</th><th>Página</th><th>Visitas</th></tr>
+  ${xs.map((a,i)=>`<tr><td>${i+1}</td><td><a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.articulo)}</a></td><td>${num(a.visitas)}<div class="barra" style="width:${Math.max(6,100*a.visitas/max)}%"></div></td></tr>`).join("")}</table>`;
+  document.querySelectorAll("[data-k=wikiIdioma]").forEach(b=>b.onclick=()=>{st.wikiIdioma=b.dataset.v; pintar();});
+}
+
+function pintarGuardados(){
+  const xs = Object.values(guardados);
+  $("#main").innerHTML = xs.length ? `<div class="resumen">${xs.length} ideas guardadas en este dispositivo</div><div class="lista">${xs.map(tarjeta).join("")}</div>` : `<div class="vacio">Aún no guardas ideas. Toca ☆ Guardar en un tema.</div>`;
+  conectarTarjetas(xs);
+}
+
+function pintarInfo(){
+  const f = DATOS.estado_fuentes;
+  $("#main").innerHTML = `<div class="ayuda"><h3>🔥 La puntuación (0-100)</h3><ul>
+  <li>Sube cuando la <b>misma noticia</b> sale en muchos medios a la vez.</li>
+  <li>Suma si la gente la está <b>buscando en Google</b> (Google Trends) y en cuántos países.</li>
+  <li>Suma si es <b>tendencia en X</b> (en cuántos países) y si se comenta en Bluesky, Mastodon o Hacker News (📱 En redes).</li>
+  <li>Suma si su página de <b>Wikipedia</b> se dispara.</li>
+  <li>Suma más cuanto <b>más reciente</b> es.</li></ul></div>
+  <div class="ayuda"><h3>↑ ↓ Subiendo o enfriando</h3>↑ = la mayoría de las publicaciones son de las últimas 6 horas. ↓ = nadie ha publicado nada nuevo en 12 horas.</div>
+  <div class="ayuda"><h3>🟢🟡🔴 Semáforo TikTok</h3>🟢 tema tranquilo. 🟡 guerra, crimen, política: cuidar imágenes y palabras. 🔴 narco, tiroteos, muertes violentas, etc.: alto riesgo de que TikTok lo borre. Abre “Fuentes” para ver qué palabras evitar.</div>
+  <div class="ayuda"><h3>🎬 Video → HP / Video → Asus</h3>Manda el tema (cifrado) SOLO a esa computadora: allí se abre sola una ventana con el bot de guiones. Si la computadora está apagada, lo recoge al encenderla (hasta 12 h). Luego dile a Claude de esa computadora «haz el video del guion …».</div>
+  <div class="ayuda"><h3>🔒 Privado</h3>Todo lo que se publica va cifrado con tu contraseña: sin ella solo se ve un candado. <button class="btn-ico" onclick="salir()">Cerrar sesión en este aparato</button></div>
+  <div class="ayuda"><h3>📋 Copiar / 📤 Enviar</h3><b>Copiar</b>: copia el tema con sus fuentes; luego abre el chat con Claude, mantén el dedo en la caja de escribir y toca <b>Pegar</b>. <b>Enviar</b>: abre el menú de compartir del teléfono para mandarlo directo a la app de Claude, WhatsApp, etc.</div>
+  <div class="ayuda"><h3>🔍 Ver a fondo</h3>Toca el título, la puntuación, «📰 N medios ›» o el botón <b>🔍 Ver a fondo</b>: se abre la noticia ampliada con el chequeo para NEXUS, por qué tiene esos puntos, cuándo pasó, qué busca la gente y cómo la contó cada medio. Se cierra con ✕ o con el botón Atrás del teléfono.</div>
+  <div class="ayuda"><h3>✔ Hecho / ⭐ Guardar</h3>Se guardan en este teléfono o computadora. Los videos que ya hicimos también se marcan solos desde la lista común.</div>
+  <div class="ayuda"><h3>📡 Fuentes (${Object.values(f).filter(x=>x.ok).length}/${Object.keys(f).length} funcionando)</h3>
+  ${Object.entries(f).map(([k,v])=>`<div><span class="${v.ok?"fuente-ok":"fuente-mal"}">${v.ok?"●":"●"}</span> ${esc(k)} <span class="orig" style="display:inline">${v.ok? v.n+" noticias":"sin respuesta"}</span></div>`).join("")}</div>`;
+}
+
+function pintar(){
+  if (!DATOS) return;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===st.tab));
+  ({temas:pintarTemas, redes:pintarRedes, google:pintarGoogle, wiki:pintarWiki, guardados:pintarGuardados, info:pintarInfo})[st.tab]();
+  document.querySelectorAll("[data-k]").forEach(b => { if (b.dataset.k!=="wikiIdioma") b.onclick = () => { const v=b.dataset.v; st[b.dataset.k] = isNaN(v)?v:Number(v); guardarFiltros(); pintar(); }; });
+}
+function guardarFiltros(){ const {tab, ...resto} = st; LS.set("radar_filtros", resto); }
+
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { st.tab = b.dataset.tab; window.scrollTo(0,0); pintar(); });
+$("#recargar").onclick = cargar;
+const temaGuardado = LS.get("radar_tema", null); if (temaGuardado) document.documentElement.dataset.theme = temaGuardado;
+$("#tema").onclick = () => {
+  const oscuro = getComputedStyle(document.body).backgroundColor === "rgb(13, 15, 20)";
+  const nuevo = oscuro ? "light" : "dark"; document.documentElement.dataset.theme = nuevo; LS.set("radar_tema", nuevo);
+};
+cargar();
+setInterval(cargar, 10*60*1000);
+setInterval(()=>{ if(DATOS) pintarEstado(); }, 60*1000);
+</script>
+</body>
+</html>

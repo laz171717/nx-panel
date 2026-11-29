@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+local/
+recolector.py
+cache_traducciones.json
+docs/data.json

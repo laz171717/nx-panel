@@ -40,7 +40,7 @@ def subir(archivos, mensaje):
         return
     git("commit", "-q", "-m", mensaje)
     for _ in range(3):  # el robot sube datos a menudo: si choca, bajar y reintentar
-        if subprocess.run(["git", "push", "-q"], cwd=AQUI).returncode == 0:
+        if subprocess.run(["git", "push", "-q", "-u", "origin", "HEAD"], cwd=AQUI).returncode == 0:
             print("Subido ✔")
             return
         bajar()
